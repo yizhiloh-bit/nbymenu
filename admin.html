@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F2EC">
+<meta name="robots" content="noindex,nofollow">
+<title>Nobu-Ya — Admin</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg:        #F5F2EC;
+    --bg-alt:    #EBE6DC;
+    --bg-alt-2: #E3DED3;
+    --ink:       #1A1816;
+    --ink-soft:  #4A4640;
+    --muted:     #8A847A;
+    --hair:      rgba(26,24,22,0.12);
+    --accent:    #8B2A1F;
+    --on:        #2E7D32;
+    --off:       #B71C1C;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+  button, input { font-family: inherit; }
+
+  .page {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: calc(28px + env(safe-area-inset-top, 0)) 16px calc(120px + env(safe-area-inset-bottom, 0));
+  }
+
+  /* ── Header ──────────────────────────────────────────────── */
+  .h-eyebrow {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10px; letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  h1 {
+    font-size: 28px; font-weight: 600;
+    letter-spacing: -0.8px;
+    margin: 6px 0 6px;
+  }
+  .h-help {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    margin: 0 0 20px;
+  }
+
+  /* ── Status / sync row ───────────────────────────────────── */
+  .status-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: #fff;
+    border: 1px solid var(--hair);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10px; letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 8px; border-radius: 999px;
+    background: var(--bg-alt); color: var(--ink-soft);
+  }
+  .badge.cloud { background: #E1F0E4; color: var(--on); }
+  .badge.local { background: #FBE7E7; color: var(--off); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* ── Login gate ──────────────────────────────────────────── */
+  .login {
+    background: #fff; border: 1px solid var(--hair);
+    border-radius: 14px;
+    padding: 24px;
+    max-width: 360px; margin: 40px auto 0;
+  }
+  .login label {
+    display: block; font-size: 12px;
+    color: var(--muted); letter-spacing: 0.5px;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .login input {
+    width: 100%; padding: 12px 14px;
+    border: 1px solid var(--hair);
+    border-radius: 10px;
+    font-size: 16px;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .login input:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
+  .login button {
+    margin-top: 14px; width: 100%;
+    padding: 12px;
+    background: var(--ink); color: var(--bg);
+    border: none; border-radius: 10px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+  }
+  .login .err {
+    margin-top: 10px; font-size: 12px; color: var(--off);
+    min-height: 1em;
+  }
+
+  /* ── Section block ───────────────────────────────────────── */
+  .sec-block { margin: 28px 0 18px; }
+  .sec-title {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hair);
+    margin-bottom: 8px;
+  }
+  .sec-title-name {
+    font-size: 18px; font-weight: 600; letter-spacing: -0.4px;
+  }
+  .sec-title-meta {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10px; color: var(--muted);
+    letter-spacing: 1.4px; text-transform: uppercase;
+  }
+
+  /* ── Item row ────────────────────────────────────────────── */
+  .item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--hair);
+  }
+  .item:last-child { border-bottom: none; }
+  .item.is-hidden { opacity: 0.55; }
+
+  .item-thumb {
+    width: 56px; height: 56px; flex-shrink: 0;
+    border-radius: 8px; overflow: hidden;
+    background:
+      repeating-linear-gradient(135deg,
+        var(--bg-alt) 0px, var(--bg-alt) 5px,
+        var(--bg-alt-2) 5px, var(--bg-alt-2) 10px);
+  }
+  .item-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .item-body { flex: 1; min-width: 0; }
+  .item-name { font-size: 14px; font-weight: 600; letter-spacing: -0.2px; }
+  .item-meta {
+    font-size: 11px; color: var(--muted); margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .item-price {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12px; color: var(--ink); margin-right: 6px;
+  }
+
+  /* ── Toggle switch ───────────────────────────────────────── */
+  .toggle {
+    position: relative; width: 50px; height: 30px;
+    flex-shrink: 0; cursor: pointer; user-select: none;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .toggle .track {
+    position: absolute; inset: 0;
+    background: #C9C5BC;
+    border-radius: 999px;
+    transition: background 200ms;
+  }
+  .toggle .knob {
+    position: absolute; top: 3px; left: 3px;
+    width: 24px; height: 24px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+    transition: transform 200ms;
+  }
+  .toggle input:checked + .track { background: var(--on); }
+  .toggle input:checked + .track + .knob { transform: translateX(20px); }
+
+  /* ── Bottom action bar ───────────────────────────────────── */
+  .actionbar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    z-index: 50;
+    background: rgba(245,242,236,0.95);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    border-top: 1px solid var(--hair);
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0));
+    display: flex; gap: 10px; justify-content: center;
+  }
+  .actionbar-inner {
+    display: flex; gap: 10px; width: 100%; max-width: 640px;
+  }
+  .btn {
+    flex: 1;
+    padding: 14px 16px;
+    border: none; border-radius: 12px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    transition: opacity 150ms, transform 100ms;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--ink); color: var(--bg); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink); border: 1px solid var(--hair);
+  }
+
+  /* ── Toast ───────────────────────────────────────────────── */
+  .toast {
+    position: fixed; left: 50%; bottom: 110px;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: var(--bg);
+    padding: 10px 16px; border-radius: 999px;
+    font-size: 13px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    opacity: 0; pointer-events: none;
+    transition: opacity 200ms, transform 200ms;
+    z-index: 60;
+  }
+  .toast.show {
+    opacity: 1; transform: translateX(-50%) translateY(0);
+  }
+  .toast.error { background: var(--off); }
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <div style="text-align:center; color:var(--muted); margin-top:40vh; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:1.5px; text-transform:uppercase;">Loading…</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="menu.js"></script>
+<script>
+const STORAGE_KEY = 'nby:availability';
+const SESSION_KEY = 'nby:admin-session';
+
+let availability = {}; // { itemId: false } for hidden items
+
+function htmlEscape(str) {
+  return String(str).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function showToast(msg, kind) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.toggle('error', kind === 'error');
+  t.classList.add('show');
+  clearTimeout(showToast._tid);
+  showToast._tid = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ── Cloud sync ────────────────────────────────────────────── */
+function isCloudConfigured() {
+  const c = MENU.admin.cloud;
+  return c && c.provider === 'jsonbin' && c.jsonbinId && c.jsonbinKey;
+}
+
+async function fetchCloud() {
+  const c = MENU.admin.cloud;
+  const url = `https://api.jsonbin.io/v3/b/${c.jsonbinId}/latest`;
+  const r = await fetch(url, {
+    headers: { 'X-Master-Key': c.jsonbinKey },
+    cache: 'no-store',
+  });
+  if (!r.ok) throw new Error('JSONBin fetch failed: ' + r.status);
+  const j = await r.json();
+  return (j && j.record && typeof j.record === 'object') ? j.record : {};
+}
+
+async function pushCloud(data) {
+  const c = MENU.admin.cloud;
+  const url = `https://api.jsonbin.io/v3/b/${c.jsonbinId}`;
+  const r = await fetch(url, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Master-Key': c.jsonbinKey,
+    },
+    body: JSON.stringify(data),
+  });
+  if (!r.ok) {
+    const text = await r.text().catch(() => '');
+    throw new Error('JSONBin save failed: ' + r.status + ' ' + text);
+  }
+}
+
+async function loadAvailability() {
+  if (isCloudConfigured()) {
+    try {
+      const data = await fetchCloud();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      return data;
+    } catch (e) {
+      console.warn('Cloud load failed; using local cache:', e);
+      showToast('Cloud unreachable — using local copy', 'error');
+    }
+  }
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+  catch (e) { return {}; }
+}
+
+async function saveAvailability(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  if (isCloudConfigured()) {
+    await pushCloud(data); // throws on failure
+  }
+}
+
+/* ── Auth gate ─────────────────────────────────────────────── */
+function isAuthed() {
+  return sessionStorage.getItem(SESSION_KEY) === '1';
+}
+function setAuthed() {
+  sessionStorage.setItem(SESSION_KEY, '1');
+}
+function clearAuth() {
+  sessionStorage.removeItem(SESSION_KEY);
+}
+
+function renderLogin() {
+  document.getElementById('page').innerHTML = `
+    <div class="login">
+      <div class="h-eyebrow">Nobu-Ya · Admin</div>
+      <h1 style="margin-top:8px;">Sign in</h1>
+      <p class="h-help">Enter the admin password to manage today’s menu.</p>
+      <label for="pw">Password</label>
+      <input type="password" id="pw" autocomplete="current-password" autofocus />
+      <div class="err" id="err"></div>
+      <button id="login-btn">Continue</button>
+    </div>
+  `;
+  const submit = () => {
+    const pw = document.getElementById('pw').value;
+    if (pw && pw === MENU.admin.password) {
+      setAuthed();
+      mountAdmin();
+    } else {
+      document.getElementById('err').textContent = 'Wrong password.';
+    }
+  };
+  document.getElementById('login-btn').addEventListener('click', submit);
+  document.getElementById('pw').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submit();
+  });
+}
+
+/* ── Admin UI ──────────────────────────────────────────────── */
+function renderAdmin() {
+  const cloudOn = isCloudConfigured();
+  const totalItems = MENU.sections.reduce((n, s) => n + s.items.length, 0);
+  const hiddenCount = MENU.sections.reduce((n, s) =>
+    n + s.items.filter(it => availability[it.id] === false).length, 0);
+
+  const sectionsHtml = MENU.sections.map(s => `
+    <div class="sec-block">
+      <div class="sec-title">
+        <div class="sec-title-name">${htmlEscape(s.name)}</div>
+        <div class="sec-title-meta">${htmlEscape(s.number)} · ${s.items.length} item${s.items.length === 1 ? '' : 's'}</div>
+      </div>
+      ${s.items.map(it => {
+        const isHidden = availability[it.id] === false;
+        const checked = isHidden ? '' : 'checked';
+        const meta = s.kind === 'sake'
+          ? htmlEscape(it.jp || '')
+          : `${htmlEscape(it.jp || '')}${it.romaji ? ' · ' + htmlEscape(it.romaji) : ''}`;
+        const priceText = it.price
+          ? it.price
+          : (it.prices && it.prices[0] ? 'from ' + it.prices[0].price : '');
+        const thumb = it.image
+          ? `<img src="${htmlEscape(it.image)}" alt="">`
+          : '';
+        return `
+          <div class="item ${isHidden ? 'is-hidden' : ''}" data-item-id="${htmlEscape(it.id)}">
+            <div class="item-thumb">${thumb}</div>
+            <div class="item-body">
+              <div class="item-name">${htmlEscape(it.en)}</div>
+              <div class="item-meta">${meta}</div>
+            </div>
+            <div class="item-price">${htmlEscape(priceText)}</div>
+            <label class="toggle" aria-label="Available today">
+              <input type="checkbox" ${checked} data-toggle-id="${htmlEscape(it.id)}">
+              <span class="track"></span>
+              <span class="knob"></span>
+            </label>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `).join('');
+
+  document.getElementById('page').innerHTML = `
+    <div class="h-eyebrow">Nobu-Ya · Admin</div>
+    <h1>Today’s menu</h1>
+    <p class="h-help">
+      Toggle items off to hide them from customers. Changes apply immediately
+      ${cloudOn ? 'on every device that opens the menu.' : 'on this device only.'}
+    </p>
+
+    <div class="status-bar">
+      <span class="badge ${cloudOn ? 'cloud' : 'local'}">
+        <span class="dot"></span>${cloudOn ? 'Cloud sync on' : 'Local only'}
+      </span>
+      <span id="counts">${totalItems - hiddenCount} of ${totalItems} visible</span>
+      <span style="margin-left:auto;">
+        <a href="index.html" target="_blank" style="color:var(--ink-soft); font-size:12px;">View menu →</a>
+      </span>
+    </div>
+
+    ${sectionsHtml}
+
+    <div class="actionbar">
+      <div class="actionbar-inner">
+        <button class="btn btn-secondary" id="all-on">All available</button>
+        <button class="btn btn-primary" id="save-btn">Save changes</button>
+      </div>
+    </div>
+  `;
+  wireUpAdmin();
+}
+
+function wireUpAdmin() {
+  const updateCounts = () => {
+    const total = MENU.sections.reduce((n, s) => n + s.items.length, 0);
+    const hidden = MENU.sections.reduce((n, s) =>
+      n + s.items.filter(it => availability[it.id] === false).length, 0);
+    const el = document.getElementById('counts');
+    if (el) el.textContent = `${total - hidden} of ${total} visible`;
+  };
+
+  // Toggle handlers — update local state on the fly (saved on click of Save)
+  document.querySelectorAll('[data-toggle-id]').forEach(input => {
+    input.addEventListener('change', () => {
+      const id = input.dataset.toggleId;
+      if (input.checked) {
+        delete availability[id];
+      } else {
+        availability[id] = false;
+      }
+      // Visual feedback
+      const row = input.closest('.item');
+      if (row) row.classList.toggle('is-hidden', !input.checked);
+      updateCounts();
+    });
+  });
+
+  // "All available" — clears every override
+  document.getElementById('all-on').addEventListener('click', () => {
+    if (Object.keys(availability).length === 0) {
+      showToast('Already all available');
+      return;
+    }
+    if (!confirm('Mark all items available? You can still save or cancel after.')) return;
+    availability = {};
+    document.querySelectorAll('[data-toggle-id]').forEach(input => {
+      input.checked = true;
+      const row = input.closest('.item');
+      if (row) row.classList.remove('is-hidden');
+    });
+    updateCounts();
+  });
+
+  // Save button
+  document.getElementById('save-btn').addEventListener('click', async () => {
+    const btn = document.getElementById('save-btn');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    try {
+      await saveAvailability(availability);
+      showToast(isCloudConfigured() ? 'Saved & synced' : 'Saved (this device)');
+    } catch (e) {
+      console.error(e);
+      showToast('Save failed: ' + e.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Save changes';
+    }
+  });
+}
+
+async function mountAdmin() {
+  document.getElementById('page').innerHTML =
+    '<div style="text-align:center; color:var(--muted); margin-top:40vh; font-family:\'JetBrains Mono\',monospace; font-size:11px; letter-spacing:1.5px; text-transform:uppercase;">Loading…</div>';
+  availability = await loadAvailability();
+  renderAdmin();
+}
+
+(function init() {
+  if (!window.MENU) {
+    document.getElementById('page').innerHTML =
+      '<div style="padding:40px; text-align:center; color:var(--off);">menu.js failed to load</div>';
+    return;
+  }
+  if (!isAuthed()) {
+    renderLogin();
+  } else {
+    mountAdmin();
+  }
+})();
+</script>
+</body>
+</html>
